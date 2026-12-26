@@ -26,6 +26,7 @@ package hudson.util;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
@@ -33,6 +34,17 @@ import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.Issue;
 
 class RingBufferLogHandlerTest {
+
+    @Test
+    void zeroCapacityDiscardsLogRecords() {
+        RingBufferLogHandler handler = new RingBufferLogHandler(0);
+        var view = handler.getView();
+        handler.publish(new LogRecord(Level.INFO, "first"));
+        handler.publish(new LogRecord(Level.WARNING, "second"));
+
+        assertTrue(view.isEmpty());
+        assertThrows(IndexOutOfBoundsException.class, () -> view.get(0));
+    }
 
     @Test
     void viewChecksIndicesAgainstTheCurrentSize() {

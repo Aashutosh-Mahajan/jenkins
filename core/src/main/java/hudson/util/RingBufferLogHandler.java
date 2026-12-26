@@ -68,7 +68,7 @@ public class RingBufferLogHandler extends Handler {
 
     @Override
     public void publish(LogRecord record) {
-        if (record == null) {
+        if (record == null || records.length == 0) {
             return;
         }
         synchronized (this) {
